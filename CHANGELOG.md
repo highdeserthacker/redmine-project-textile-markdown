@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-11-30)
+
+- Ruby 4.0: the plugin now loads only `cgi/escape` (the HTML escaping it uses) instead of the whole `cgi` library, which Ruby 4.0 no longer ships by default. No change on earlier Ruby versions.
+- Plugin name shown in Administration > Plugins: "Per Project Textile to Markdown Conversion".
+- W8 is now "Wiki Include found across project text formats", described as supported and informational only (it read like a fault).
+- README reworked: key features, limitations and caveats, requirements (Redmine 6.1 or later; Redmine 7.x should be compatible but is not yet tested), and corrected warning categories W4 and W6.
+
 ## 1.0.1 (2026-11-29)
 
 - The confirmation page no longer has an "I have a current backup" tick box,

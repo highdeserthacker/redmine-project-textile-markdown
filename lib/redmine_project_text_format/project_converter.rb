@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'cgi'
+require 'cgi/escape'                                  # CGI.escapeHTML and unescapeHTML only; full 'cgi' is gone in Ruby 4.0
 
 module RedmineProjectTextFormat
   # All formatted text of one project, and its conversion from Textile to

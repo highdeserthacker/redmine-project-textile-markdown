@@ -19,7 +19,7 @@ This plugin is intended to allow users to more easily move from Textile to Commo
 
 ### Before you convert
 
-- Conversion is one-way: it does not support conversion from CommonMark to Textile, and once in CommonMark, the format setting field is locked. Once performed, there is no undo, so back up Redmine before converting. Note that you can copy a Project in Redmine, and use that feature to test it on a Project.
+- Conversion is one-way: it does not support conversion from CommonMark to Textile, and once in CommonMark, the format setting field is locked. Once performed, there is no undo, so back up Redmine before converting. 
 - Removing the plugin makes every project render in the global format. Projects that hold CommonMark text (new projects, converted ones) would then render incorrectly if the global format is Textile.
 - Conversion is good, not perfect. Redmine's own syntax (macros, wiki links, issue and revision links, `<pre>` blocks) is protected from Pandoc and put back unchanged; the rest is Pandoc's Textile-to-CommonMark conversion. Read the dry-run report.
 
@@ -102,7 +102,7 @@ How Textile becomes Redmine CommonMark, as tested with `test/sandbox_test.rb`. T
 
 Each run lists, for current content (issues, notes, wiki pages, forum messages, news, documents, the project description), the items to look at. Old wiki versions and description history are converted and counted, not listed. There is no upper limit: the page shows totals per category and pages through the list (100 per page, filter by category); **Download all as CSV** gives every entry (category, project, item, link, detail), with full links when Administration > Settings > General has a host name.
 
-| | Category | What to do |
+| | Category | Action |
 |---|---|---|
 | W1 | Rendering changed a lot (under 90% of rendered words match) | compare the page with its previous version |
 | W2 | Merged table cells | rearrange the table, or accept the new layout |
@@ -111,15 +111,19 @@ Each run lists, for current content (issues, notes, wiki pages, forum messages, 
 | W5 | Image float lost | move the image if the layout needs it |
 | W6 | Style or class lost (on a heading, table, row, quote or paragraph) | re-apply colors or borders if they mattered |
 | W7 | Block macro with Textile inside (other than `{{collapse}}`) | convert that part by hand |
-| W8 | Include across formats (includes, or is included by, a page in the other format) | check how the included part looks |
+| W8 | Wiki Include found across project text formats (includes, or is included by, a page in the other format) | nothing to do: supported and informational only |
 | W9 | Failed to convert (failed runs only; nothing was written) | fix or simplify the item, and run again |
 
 A dry run gives the same log before anything changes, so you can plan the work, or fix things in Textile first.
 
 ## System Requirements
 
-- Redmine 6.1 or later. Earlier versions (6.0 and older) aren't supported: Redmine stops at startup with an error naming the required version. Not verified on Redmine 7.x.
-- **Pandoc** 3 (2.x not verified), **only for conversion.** Without it, everything else works; conversion and cross-format issue moves are then disabled.
+Redmine
+- Redmine 6.1 - 6.x latest. Earlier versions (6.0 and older) aren't supported: Redmine stops at startup with an error naming the required version.
+- Redmine 7.x: should be compatible, but not yet tested. A review of the plugin's code against Redmine 7.0.3 found no incompatibilities. Advise testing with Dry Run first.
+
+Pandoc
+- **Pandoc** 3 (2.x is not verified), **only for conversion.** Without it, everything else works; conversion and cross-format issue moves are then disabled.
 
 ## Installing Pandoc
 
@@ -168,6 +172,8 @@ Then `docker compose build redmine` and `docker compose up -d redmine`. Note:
 
 In a Project, go to Settings > Project, **Text formatting**
 Users need the **Edit project** (or Administrator) Permission in order to change a Project's format.
+
+If you want to try it out first - you can copy a Project in Redmine, and test it on the copy.
 
 ### Command Line Operation
 

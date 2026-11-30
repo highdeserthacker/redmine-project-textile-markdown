@@ -79,7 +79,7 @@ en:
   rptf_warning_W5: "Image float lost"
   rptf_warning_W6: "Style or class lost"
   rptf_warning_W7: "Block macro with Textile inside"
-  rptf_warning_W8: "Include across formats"
+  rptf_warning_W8: "Wiki Include found across project text formats"
   rptf_warning_W9: "Failed to convert"
   rptf_warning_hint_W1: "Under 90% of the rendered words match. Compare the page with its previous version."
   rptf_warning_hint_W2: "CommonMark tables can't merge cells, so the layout changed. Rearrange the table, or accept it."
@@ -88,7 +88,7 @@ en:
   rptf_warning_hint_W5: "A floating (left or right) image is now inline. Move it if the layout needs it."
   rptf_warning_hint_W6: "A style or class on a heading, table, table row or quote (or a paragraph's class) was dropped: CommonMark can't keep it. Re-apply colors or borders if they mattered."
   rptf_warning_hint_W7: "The text inside this macro was left in Textile. Convert that part by hand."
-  rptf_warning_hint_W8: "This page includes, or is included by, a page in a project with the other format. Each part renders in its own format; check how it looks."
+  rptf_warning_hint_W8: "This page includes, or is included by, a page in a project with the other format. This is supported and informational only."
   rptf_warning_hint_W9: "This item couldn't be converted, so nothing was written. Fix or simplify it, and run again."
 
   rptf_field_convert_text: "Convert text"

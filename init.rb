@@ -10,7 +10,7 @@ Redmine::Plugin.register :redmine_project_text_format do
   name 'Per Project Textile to Markdown Conversion'
   author 'HighDesertHacker'
   description 'Per-project text formatting (Textile or CommonMark), with one-way conversion from Textile to CommonMark.'
-  version '1.0.1'
+  version '1.0.2'
   url 'https://github.com/highdeserthacker/redmine-project-textile-markdown'
   requires_redmine version_or_higher: '6.1.0'
 

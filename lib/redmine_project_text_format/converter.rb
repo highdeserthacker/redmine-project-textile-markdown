@@ -2,7 +2,7 @@
 
 require 'open3'
 require 'shellwords'
-require 'cgi'
+require 'cgi/escape'                                  # CGI.escapeHTML and unescapeHTML only; full 'cgi' is gone in Ruby 4.0
 
 module RedmineProjectTextFormat
   # Converts Redmine Textile to Redmine CommonMark with Pandoc.
