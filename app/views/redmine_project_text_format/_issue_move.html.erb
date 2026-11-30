@@ -1,0 +1,10 @@
+<%# "Convert text" box, shown when the issue is being moved or copied from a Textile project to a CommonMark project. %>
+<% formats = issue.respond_to?(:rptf_move_formats) ? issue.rptf_move_formats : nil %>
+<% if formats == [RedmineProjectTextFormat::TEXTILE, RedmineProjectTextFormat::COMMON_MARK] %>
+  <p>
+    <label for="issue_convert_text_format"><%= l(:rptf_field_convert_text) %></label>
+    <%= hidden_field_tag 'issue[convert_text_format]', '0', :id => nil %>
+    <%= check_box_tag 'issue[convert_text_format]', '1', issue.convert_text_format, :id => 'issue_convert_text_format' %>
+    <em class="info"><%= l(:rptf_text_convert_issue, :project => issue.project.name) %></em>
+  </p>
+<% end %>

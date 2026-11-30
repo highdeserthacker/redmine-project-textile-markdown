@@ -1,0 +1,56 @@
+<%# Format field on the project form (new project, copy, Settings > Project). %>
+<% if project.has_attribute?(:text_formatting) %>
+  <% last_run = project.persisted? ? ProjectTextFormatConversion.latest_for(project) : nil %>
+  <% options = RedmineProjectTextFormat.format_options %>
+  <% current = RedmineProjectTextFormat.format_for(project) %>
+  <% if project.new_record? && controller.action_name == 'copy' %>
+    <p>
+      <label><%= l(:setting_text_formatting) %></label>
+      <%= RedmineProjectTextFormat.format_label(current) %>
+      <em class="info"><%= l(:rptf_text_copy_keeps_format) %></em>
+    </p>
+  <% elsif project.new_record? || !project.rptf_has_text? %>
+    <p>
+      <%= form.select :text_formatting, options, {:label => :setting_text_formatting} %>
+      <em class="info"><%= l(project.new_record? ? :rptf_text_new_project : :rptf_text_no_text_yet) %></em>
+    </p>
+  <% elsif current == RedmineProjectTextFormat::COMMON_MARK %>
+    <p>
+      <label for="rptf_text_formatting"><%= l(:setting_text_formatting) %></label>
+      <%= select_tag 'rptf_text_formatting', options_for_select(options, current), :id => 'rptf_text_formatting', :disabled => true %>
+      <em class="info"><%= l(:rptf_text_common_mark_final) %></em>
+      <% if last_run %>
+        <%= link_to l(:rptf_button_last_report), project_text_format_conversion_path(last_run.project, last_run) %>
+      <% end %>
+    </p>
+  <% else %>
+    <% running = project.rptf_conversion_running %>
+    <% url = running ? project_text_format_conversion_path(running.project, running) : new_project_text_format_conversion_path(project) %>
+    <p>
+      <label for="rptf_text_formatting"><%= l(:setting_text_formatting) %></label>
+      <%# No name: this select is never submitted with the form. Choosing CommonMark leads to the confirmation page. %>
+      <%= select_tag nil, options_for_select(options, current), :id => 'rptf_text_formatting',
+                     :data => {:url => url, :confirm_text => l(:rptf_text_leave_form)} %>
+      <em class="info">
+        <%= running ? l(:rptf_text_running) : l(:rptf_text_textile_change) %>
+        <%= link_to l(running ? :rptf_button_show_progress : :rptf_button_convert_link), url %>
+        <% if last_run %>| <%= link_to l(:rptf_button_last_report), project_text_format_conversion_path(last_run.project, last_run) %><% end %>
+      </em>
+    </p>
+    <%= javascript_tag do %>
+      (function() {
+        var select = document.getElementById('rptf_text_formatting');
+        if (!select) { return; }
+        select.addEventListener('change', function() {
+          if (this.value === '<%= RedmineProjectTextFormat::COMMON_MARK %>') {
+            if (window.confirm(this.dataset.confirmText)) {
+              window.location = this.dataset.url;
+            } else {
+              this.value = '<%= RedmineProjectTextFormat::TEXTILE %>';
+            }
+          }
+        });
+      })();
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,77 @@
+<h2><%= l(:rptf_title_convert) %></h2>
+
+<% if @pandoc_version.nil? %>
+  <p class="flash error"><%= l(:rptf_error_no_pandoc) %></p>
+<% elsif @running %>
+  <p class="flash warning"><%= link_to l(:rptf_text_running), project_text_format_conversion_path(@running.project, @running) %></p>
+<% end %>
+
+<div class="box">
+  <p class="warning"><strong><%= l(:rptf_text_one_way) %></strong></p>
+
+  <h3><%= l(:rptf_label_what) %></h3>
+  <table class="list">
+    <tbody>
+      <% @counts.each do |kind, count| %>
+        <% next if count.zero? %>
+        <tr><td><%= l("rptf_kind_#{kind}") %></td><td><%= count %></td></tr>
+      <% end %>
+      <tr><td><strong><%= l(:label_total) %></strong></td><td><strong><%= @total %></strong></td></tr>
+    </tbody>
+  </table>
+  <p><%= l(:rptf_text_estimate, :minutes => [(@estimate / 60.0).ceil, 1].max) %></p>
+
+  <h3><%= l(:rptf_label_includes) %></h3>
+  <% cross = @includes.reject {|i| i['other_format'] == RedmineProjectTextFormat::COMMON_MARK} %>
+  <% if cross.empty? %>
+    <p><%= l(:rptf_text_no_cross_includes) %></p>
+  <% else %>
+    <p><%= l(:rptf_text_cross_includes) %></p>
+    <table class="list">
+      <thead><tr><th><%= l(:rptf_label_from) %></th><th><%= l(:rptf_label_to) %></th><th><%= l(:rptf_label_other_format) %></th></tr></thead>
+      <tbody>
+        <% cross.each do |link| %>
+          <tr><td><%= link['from'] %></td><td><%= link['to'] %></td><td><%= RedmineProjectTextFormat.format_label(link['other_format']) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if @last_dryrun %>
+    <p><%= l(:rptf_text_last_dryrun) %> <%= link_to format_time(@last_dryrun.finished_on), project_text_format_conversion_path(@project, @last_dryrun) %></p>
+  <% end %>
+</div>
+
+<% unless @pandoc_version.nil? || @running %>
+  <%= form_tag project_text_format_conversions_path(@project) do %>
+    <% if @subprojects.any? || @subprojects_excluded.any? %>
+      <div class="box">
+        <h3><%= l(:label_subproject_plural) %></h3>
+        <% if @subprojects.any? %>
+          <p>
+            <label><%= check_box_tag 'include_subprojects', '1', false %>
+              <%= l(:rptf_text_include_subprojects, :count => @subprojects.size) %></label>
+          </p>
+          <table class="list">
+            <tbody>
+              <% @subprojects.each do |p| %>
+                <tr><td><%= link_to_project p %></td><td><%= @subproject_totals[p.id] %></td></tr>
+              <% end %>
+            </tbody>
+          </table>
+          <p><em class="info"><%= l(:rptf_text_subprojects_one_transaction) %></em></p>
+        <% end %>
+        <% if @subprojects_excluded.any? %>
+          <p><%= l(:rptf_text_subprojects_excluded) %></p>
+          <ul><% @subprojects_excluded.each do |p, reason| %><li><%= link_to_project p %>: <%= reason %></li><% end %></ul>
+        <% end %>
+      </div>
+    <% end %>
+
+    <p><%= l(:rptf_text_dryrun_hint) %></p>
+    <p><%= submit_tag l(:rptf_button_dryrun), :name => 'mode_dryrun' %></p>
+    <p class="warning"><%= l(:rptf_text_backup_warning) %></p>
+    <p><%= submit_tag l(:rptf_button_convert), :name => 'mode_convert', :data => {:confirm => l(:rptf_text_one_way)} %>
+       <%= link_to l(:button_cancel), settings_project_path(@project) %></p>
+  <% end %>
+<% end %>

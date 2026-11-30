@@ -1,0 +1,9 @@
+<%# "Convert text" box on bulk edit, when any of the issues is in a Textile project. %>
+<% if issues.any? {|i| RedmineProjectTextFormat.format_for(i.project) == RedmineProjectTextFormat::TEXTILE } %>
+  <p>
+    <label for="issue_convert_text_format"><%= l(:rptf_field_convert_text) %></label>
+    <%= hidden_field_tag 'issue[convert_text_format]', '0', :id => nil %>
+    <%= check_box_tag 'issue[convert_text_format]', '1', false, :id => 'issue_convert_text_format' %>
+    <em class="info"><%= l(:rptf_text_convert_bulk) %></em>
+  </p>
+<% end %>

@@ -1,0 +1,24 @@
+<%# Plugin settings: the Pandoc command, and its status with a sample conversion. %>
+<p>
+  <label for="settings_pandoc_command"><%= l(:rptf_setting_pandoc_command) %></label>
+  <%= text_field_tag 'settings[pandoc_command]', settings['pandoc_command'], :size => 50, :id => 'settings_pandoc_command' %>
+  <em class="info"><%= l(:rptf_setting_pandoc_command_info) %></em>
+</p>
+<p>
+  <label for="settings_pandoc_timeout"><%= l(:rptf_setting_pandoc_timeout) %></label>
+  <%= number_field_tag 'settings[pandoc_timeout]', settings['pandoc_timeout'], :min => 1, :id => 'settings_pandoc_timeout' %>
+</p>
+<% converter = RedmineProjectTextFormat::Converter.new(:command => settings['pandoc_command'], :timeout => settings['pandoc_timeout']) %>
+<% version = converter.version %>
+<p>
+  <label><%= l(:rptf_setting_status) %></label>
+  <% if version %>
+    <%= l(:rptf_setting_status_ok, :version => version) %>
+    <% sample = "h2. Sample\n\n*bold* and _italic_, see #1 and [[Wiki]]." %>
+    <% result = begin; converter.convert(sample); rescue RedmineProjectTextFormat::Error => e; e.message; end %>
+    <pre><%= sample %></pre>
+    <pre><%= result %></pre>
+  <% else %>
+    <span class="icon icon-warning"><%= l(:rptf_setting_status_missing) %></span>
+  <% end %>
+</p>

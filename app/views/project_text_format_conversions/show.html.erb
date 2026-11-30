@@ -1,0 +1,83 @@
+<% if @conversion.running? && !@conversion.stale? %>
+  <% content_for :header_tags do %><meta http-equiv="refresh" content="3"><% end %>
+<% end %>
+
+<h2><%= l(@conversion.mode == 'convert' ? :rptf_title_conversion : :rptf_title_dryrun) %></h2>
+
+<div class="box">
+  <p><strong><%= l(:field_status) %>:</strong> <%= l("rptf_state_#{@conversion.state}") %>
+    <% if @conversion.running? && @live %>
+      (<%= @live[:done] %> / <%= @live[:total] %>)
+    <% end %>
+  </p>
+  <p><%= l(:label_project_plural) %>: <%= safe_join(@conversion.scope_projects.map {|p| link_to_project(p)}, ', ') %></p>
+  <p><%= l(:field_author) %>: <%= @conversion.user ? link_to_user(@conversion.user) : '-' %>,
+     <%= format_time(@conversion.created_on) %></p>
+  <% if @conversion.message.present? %><p class="flash error"><%= @conversion.message %></p><% end %>
+
+  <% if @conversion.stale? %>
+    <p class="flash warning"><%= l(:rptf_text_stale) %></p>
+    <% if User.current.admin? || @conversion.user_id == User.current.id %>
+      <%= button_to l(:rptf_button_restore), restore_project_text_format_conversion_path(@project, @conversion) %>
+    <% end %>
+  <% elsif @conversion.running? %>
+    <p><%= l(@conversion.mode == 'convert' ? :rptf_text_wait_convert : :rptf_text_wait_dryrun) %></p>
+  <% end %>
+
+  <% if @report.present? %>
+    <p><%= l(:rptf_text_report_summary, :converted => @report['converted'], :total => @report['total'],
+             :failures => Array(@report['failures']).size, :seconds => @report['seconds']) %>
+       Pandoc: <%= @report['pandoc'] %></p>
+  <% end %>
+</div>
+
+<% unless @conversion.running? %>
+  <div class="box">
+    <h3><%= l(:rptf_label_warnings) %></h3>
+    <% if @category_counts.empty? %>
+      <p><%= l(:rptf_text_no_warnings) %></p>
+    <% else %>
+      <p><%= l(@conversion.mode == 'convert' ? :rptf_text_warnings_hint_convert : :rptf_text_warnings_hint_dryrun) %>
+         <%= link_to l(:rptf_button_csv), warnings_project_text_format_conversion_path(@project, @conversion, :format => 'csv'), :class => 'icon icon-download' %></p>
+      <table class="list">
+        <thead><tr><th><%= l(:rptf_label_category) %></th><th><%= l(:rptf_label_what_to_do) %></th><th><%= l(:label_total) %></th></tr></thead>
+        <tbody>
+          <% RedmineProjectTextFormat::Warnings::CATEGORIES.each do |cat| %>
+            <% next unless @category_counts[cat] %>
+            <tr class="<%= 'selected' if @category == cat %>">
+              <td><%= link_to "#{cat} #{RedmineProjectTextFormat::Warnings.label(cat)}", project_text_format_conversion_path(@project, @conversion, :category => cat) %></td>
+              <td><%= RedmineProjectTextFormat::Warnings.hint(cat) %></td>
+              <td><%= @category_counts[cat] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @category %>
+        <p><%= link_to l(:rptf_button_all_categories), project_text_format_conversion_path(@project, @conversion) %></p>
+      <% end %>
+
+      <table class="list">
+        <thead><tr><th><%= l(:rptf_label_category) %></th><th><%= l(:label_project) %></th><th><%= l(:rptf_label_item) %></th><th><%= l(:rptf_label_detail) %></th></tr></thead>
+        <tbody>
+          <% @warnings.each do |w| %>
+            <tr>
+              <td><%= w.category %></td>
+              <td><%= w.project ? link_to_project(w.project) : '' %></td>
+              <td><%= w.url.present? ? link_to(w.label, w.url) : w.label %></td>
+              <td><%= w.detail %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <span class="pagination"><%= pagination_links_full @warning_pages, @warning_count, :per_page_links => false %></span>
+    <% end %>
+  </div>
+<% end %>
+
+<p>
+  <% if @conversion.mode == 'dryrun' && @conversion.state == 'done' &&
+        RedmineProjectTextFormat.format_for(@project) == RedmineProjectTextFormat::TEXTILE %>
+    <%= link_to l(:rptf_button_back_to_confirm), new_project_text_format_conversion_path(@project) %> |
+  <% end %>
+  <%= link_to l(:label_settings), settings_project_path(@project) %>
+</p>
