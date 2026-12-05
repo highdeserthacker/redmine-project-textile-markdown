@@ -14,6 +14,7 @@ This plugin is intended to allow users to more easily move from Textile to Commo
 - Wiki include statements cross-project: supports mixed-format includes. For example a CommonMark project with include of a wiki page from a Textile project.
 - Warning log: a downloadable log of warnings is generated for items (wiki pages, issues, notes, ...) that may need touch-up.
 - Dry Run option to preview warnings, with links to each item.
+- Read-only REST endpoint giving a Project's text format, for API clients.
 
 ## Limitations & Caveats
 
@@ -189,6 +190,18 @@ One project (and, with `subprojects=1`, its Textile sub-projects, together):
     bundle exec rake redmine_project_text_format:convert_all [archived=1] [csv=<file>] [user=<login>] RAILS_ENV=production
 
 Archived projects are included only with `archived=1`, and can only be converted from the command line. Both tasks print progress, the summary and the warning log; `csv=` also writes it as CSV. When every project uses CommonMark, you can set the global text formatting (Administration > Settings > General) to CommonMark: from then on nothing depends on this plugin to render correctly.
+
+## REST API
+
+Redmine's own project API doesn't include the text format. The plugin adds a read-only endpoint for it, so API clients (for example tools that write wiki pages or issues) can choose Textile or CommonMark markup:
+
+    GET /projects/:id/text_format.json
+
+`:id` is the project identifier or number. The answer is the format the project renders in (the global setting if the project has none of its own):
+
+    {"project": {"id": 58, "identifier": "myproject", "text_formatting": "common_mark"}}
+
+It uses Redmine's usual API authentication (an API key in `X-Redmine-API-Key`, with "Enable REST web service" on) and access rules: anyone who may view the project gets the answer, including anonymous users on public projects; otherwise Redmine answers 401, 403 or 404 as for the project itself. `.xml` works too. On a Redmine without this plugin the endpoint gives 404.
 
 ## Uninstalling
 

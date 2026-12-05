@@ -9,3 +9,5 @@ resources :projects, :only => [] do
     end
   end
 end
+
+get 'projects/:id/text_format', :to => 'project_text_formats#show', :as => 'project_text_format'

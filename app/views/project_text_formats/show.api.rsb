@@ -1,0 +1,5 @@
+api.project do
+  api.id @project.id
+  api.identifier @project.identifier
+  api.text_formatting @text_formatting
+end

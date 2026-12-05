@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2026-12-05)
+
+- New read-only REST endpoint `GET /projects/:id/text_format.json` (or `.xml`), giving the text format a project renders in: `{"project": {"id": 58, "identifier": "myproject", "text_formatting": "common_mark"}}`. It uses Redmine's usual API authentication and access rules: anyone who may view the project gets the answer, including anonymous users on public projects; otherwise the same 401, 403 or 404 Redmine gives for the project. Redmine's own project API doesn't include the text format, so API clients (for example tools that write wiki text) can use this to choose Textile or CommonMark markup.
+
 ## 1.0.2 (2026-11-30)
 
 - Ruby 4.0: the plugin now loads only `cgi/escape` (the HTML escaping it uses) instead of the whole `cgi` library, which Ruby 4.0 no longer ships by default. No change on earlier Ruby versions.

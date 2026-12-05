@@ -407,6 +407,50 @@ check 'column alignment kept when all body cells agree', alh.include?('text-alig
 s.get '/settings/plugin/redmine_project_text_format'
 check 'plugin settings page shows Pandoc status', s.response.body.include?('Pandoc found'), s.response.status
 
+# --- text-format endpoint (1.0.3, Q72 to Q74): GET /projects/:id/text_format.json
+Setting.rest_api_enabled = '1'
+ft = mkproject('fmtt', 'textile')
+fc = mkproject('fmtc', 'common_mark')
+fn = mkproject('fmtn', 'textile'); fn.update_column(:text_formatting, nil)
+fp = mkproject('fmtp', 'textile'); fp.update_column(:is_public, false)
+fa = mkproject('fmta', 'common_mark'); fa.update_column(:status, Project::STATUS_ARCHIVED)
+api_user = User.new(firstname: 'Api', lastname: 'Reader', mail: 'api.reader@example.com')
+api_user.login = 'apireader'; api_user.password = api_user.password_confirmation = 'sandbox-pass-456'
+api_user.save!
+key = api_user.api_key
+api = ->(path, k = key, accept = 'json') do
+  a = ActionDispatch::Integration::Session.new(Rails.application)
+  a.host! 'sandbox.local'
+  a.get "#{path}.#{accept}", headers: (k ? {'X-Redmine-API-Key' => k} : {})
+  a.response
+end
+r = api.call('/projects/fmtt/text_format')
+j = (JSON.parse(r.body) rescue {})
+check 'endpoint: Textile project', r.status == 200 && j == {'project' => {'id' => ft.id, 'identifier' => 'fmtt', 'text_formatting' => 'textile'}}, "#{r.status} #{r.body}"
+r = api.call("/projects/#{fc.id}/text_format")
+check 'endpoint: CommonMark project, by numeric id', r.status == 200 && (JSON.parse(r.body)['project']['text_formatting'] rescue nil) == 'common_mark', "#{r.status} #{r.body}"
+r = api.call('/projects/fmtn/text_format')
+check 'endpoint: no own value gives the global format', r.status == 200 && (JSON.parse(r.body)['project']['text_formatting'] rescue nil) == 'textile', "#{r.status} #{r.body}"
+r = api.call('/projects/fmtt/text_format', key, 'xml')
+check 'endpoint: XML too', r.status == 200 && r.body.include?('<text_formatting>textile</text_formatting>'), "#{r.status} #{r.body[0, 200]}"
+r = api.call('/projects/fmtt/text_format', nil)
+check 'endpoint: anonymous on a public project', r.status == 200, "#{r.status} #{r.body[0, 200]}"
+r = api.call('/projects/fmtp/text_format')
+check 'endpoint: private project, not a member: 403', r.status == 403, "#{r.status} #{r.body[0, 200]}"
+r = api.call('/projects/fmtp/text_format', nil)
+check 'endpoint: private project, anonymous: 401', r.status == 401, "#{r.status} #{r.body[0, 200]}"
+Member.create!(project: fp, principal: api_user, roles: [Role.givable.first])
+r = api.call('/projects/fmtp/text_format')
+check 'endpoint: private project, member: 200', r.status == 200 && r.body.include?('"textile"'), "#{r.status} #{r.body[0, 200]}"
+r = api.call('/projects/fmta/text_format')
+check 'endpoint: archived project: 404', r.status == 404, "#{r.status} #{r.body[0, 200]}"
+r = api.call('/projects/no-such-project/text_format')
+check 'endpoint: unknown project: 404', r.status == 404, "#{r.status} #{r.body[0, 200]}"
+Setting.rest_api_enabled = '0'
+r = api.call('/projects/fmtp/text_format')
+check 'endpoint: REST disabled, API key not accepted: 403 (Redmine standard)', r.status == 403, "#{r.status} #{r.body[0, 200]}"
+Setting.rest_api_enabled = '1'
+
 # --- rake task
 ok = system('bin/rake redmine_project_text_format:convert project=tcopy dryrun=1 RAILS_ENV=production > /tmp/rake.out 2>&1')
 out = File.read('/tmp/rake.out')
